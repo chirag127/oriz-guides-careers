@@ -1,0 +1,51 @@
+---
+import PostGrid from '~/components/PostGrid.astro'
+import Sidebar from '~/components/Sidebar.astro'
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { getPosts, paginate, postsIn } from '~/lib/content'
+import { webSiteJsonLd } from '~/lib/jsonld'
+import { href, SITE } from '~/lib/site'
+import { CATEGORIES, HUB } from '~/lib/taxonomy'
+
+const posts = getPosts()
+const pillars = posts.filter((p) => p.type === 'pillar')
+const latest = paginate(posts, 1)
+const jsonLd = webSiteJsonLd({ name: SITE.name, url: SITE.url, description: HUB.description })
+---
+<BaseLayout jsonLd={jsonLd}>
+  <div class="flex w-full flex-col lg:flex-row lg:gap-8">
+    <Sidebar />
+    <article class="min-w-0 flex-1">
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{HUB.title}</h1>
+        <p class="text-lg text-muted-foreground">{HUB.description}</p>
+      </div>
+      <h2 id="topics" class="mt-8 scroll-mt-4 text-xl font-semibold">Topics</h2>
+      <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
+        {CATEGORIES.map((c) => {
+          const count = postsIn(c.slug).length
+          return (
+            <li>
+              <a href={href(`/${c.slug}/`)} class="card-hover block h-full rounded-lg border bg-card p-4 hover:bg-muted">
+                <h3 class="text-lg font-semibold">{c.title}</h3>
+                <p class="mt-1 text-sm text-muted-foreground">{c.description}</p>
+                <p class="mt-2 text-xs text-muted-foreground">{count} {count === 1 ? 'guide' : 'guides'}</p>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      {pillars.length > 0 && (
+        <>
+          <h2 id="guides" class="mt-10 scroll-mt-4 text-xl font-semibold">Complete guides</h2>
+          <div class="mt-3"><PostGrid posts={pillars} /></div>
+        </>
+      )}
+      <h2 id="latest" class="mt-10 scroll-mt-4 text-xl font-semibold">Latest guides</h2>
+      <div class="mt-3"><PostGrid posts={latest.items} /></div>
+      {latest.pages > 1 && (
+        <p class="mt-6"><a class="underline underline-offset-4" href={href('/page/2/')}>More guides</a></p>
+      )}
+    </article>
+  </div>
+</BaseLayout>

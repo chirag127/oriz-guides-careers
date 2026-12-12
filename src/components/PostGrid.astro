@@ -1,0 +1,12 @@
+---
+import type { Post } from '~/lib/content'
+import PostCard from './PostCard.astro'
+
+interface Props {
+  posts: readonly Post[]
+}
+const { posts } = Astro.props
+---
+<ul class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
+  {posts.map((post) => <PostCard post={post} />)}
+</ul>

@@ -1,0 +1,23 @@
+---
+interface Props {
+  type?: string
+  title?: string
+}
+const { type = 'info', title } = Astro.props
+const tone: Record<string, string> = {
+  info: 'border-sky-500/60 bg-sky-500/10',
+  note: 'border-sky-500/60 bg-sky-500/10',
+  warning: 'border-amber-500/60 bg-amber-500/10',
+  warn: 'border-amber-500/60 bg-amber-500/10',
+  caution: 'border-amber-500/60 bg-amber-500/10',
+  danger: 'border-red-500/60 bg-red-500/10',
+  error: 'border-red-500/60 bg-red-500/10',
+  success: 'border-emerald-500/60 bg-emerald-500/10',
+  tip: 'border-emerald-500/60 bg-emerald-500/10',
+  idea: 'border-emerald-500/60 bg-emerald-500/10',
+}
+---
+<aside class:list={['not-prose my-5 rounded-xl border-l-4 border p-4 text-base leading-relaxed [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5', tone[type] ?? tone.info]} role="note">
+  {title && <p class="mb-1 font-semibold">{title}</p>}
+  <slot />
+</aside>

@@ -1,0 +1,18 @@
+@import '@chirag127/oriz-design/globals.css';
+@plugin '@tailwindcss/typography';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+
+html { font-size: 18px; scroll-padding-top: 1rem; }
+body { line-height: 1.6; }
+
+/* Glossary popovers use the native Popover API (no JavaScript). */
+[popover].term-popover { margin: auto; max-width: min(24rem, calc(100vw - 2rem)); }
+
+.prose { --tw-prose-body: var(--foreground); max-width: 70ch; }
+.prose :where(a):not(.not-prose a) { color: var(--primary); }
+.prose-wide { max-width: none; }
+.prose :where(table):not(.not-prose *) { display: block; overflow-x: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-hover { transition: background-color 150ms ease, border-color 150ms ease; }
+}

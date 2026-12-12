@@ -1,0 +1,31 @@
+---
+import '~/styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import { BLOG_URL, href, REPO_URL, SITE } from '~/lib/site'
+import { CATEGORIES, HUB } from '~/lib/taxonomy'
+
+interface Props {
+  title?: string
+  description?: string
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
+}
+const { title = HUB.title, description = HUB.description, jsonLd } = Astro.props
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
+const nav = [
+  { label: 'Home', href: href('/') },
+  { label: 'Topics', href: href('/#topics') },
+  { label: 'All Oriz blogs', href: BLOG_URL },
+]
+const topics = CATEGORIES.slice(0, 4).map((c) => ({ label: c.title, href: href(`/${c.slug}/`) }))
+const more = [
+  { label: 'Free tools', href: 'https://oriz.in/tools/' },
+  { label: 'Source code (MIT)', href: REPO_URL },
+]
+---
+<Base title={title} description={description} siteName={SITE.name} siteUrl={SITE.url} jsonLd={ld}>
+  <Header slot="header" name="Oriz Careers" homeHref={href('/')} section="Careers" nav={nav} />
+  <slot />
+  <Footer slot="footer" name="Oriz Careers" blurb="Plain, sourced guides to Indian salaries, offers and workplace rights. No job listings." sectionTitle="Topics" links={topics} more={more} credit="General information, not legal, tax or financial advice." />
+</Base>

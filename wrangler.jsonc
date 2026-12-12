@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-10",
   // Assets only: no main script, so no request runs Worker code or counts toward the daily request cap.
   "assets": {
-    "directory": "./out",
+    "directory": "./dist",
     "base_path": "/blog/careers",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",

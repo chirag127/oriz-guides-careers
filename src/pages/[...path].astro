@@ -1,0 +1,171 @@
+---
+import { getEntry, render } from 'astro:content'
+import Callout from '~/components/Callout.astro'
+import Chart from '~/components/Chart.astro'
+import Mermaid from '~/components/Mermaid.astro'
+import Pagination from '~/components/Pagination.astro'
+import PostCard from '~/components/PostCard.astro'
+import PostGrid from '~/components/PostGrid.astro'
+import Sidebar from '~/components/Sidebar.astro'
+import Term from '~/components/Term.astro'
+import ToolLink from '~/components/ToolLink.astro'
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { activeSubcategories, getPosts, paginate, postsIn, relatedPosts } from '~/lib/content'
+import { formatDate } from '~/lib/format'
+import { articleJsonLd, faqPageJsonLd } from '~/lib/jsonld'
+import { resolveRoute, staticPaths } from '~/lib/routes'
+import { BLOG_URL, href, postUrl, REPO_URL, SITE, SITE_URL } from '~/lib/site'
+import { findCategory, HUB, subcategoryTitle } from '~/lib/taxonomy'
+
+export function getStaticPaths() {
+  return staticPaths().map((path) => ({ params: { path: path.join('/') } }))
+}
+
+const route = resolveRoute((Astro.params.path ?? '').split('/').filter(Boolean))
+if (!route) throw new Error(`No route for ${Astro.params.path}`)
+
+const components = { Callout, Chart, Mermaid, Term, ToolLink }
+const crumbs: { label: string; href: string }[] = [
+  { label: 'Blog', href: BLOG_URL },
+  { label: 'Careers', href: href('/') },
+]
+
+let title = ''
+let description: string = HUB.description
+let jsonLd: Record<string, unknown>[] = []
+let category = ''
+let sub = ''
+let Content: any = null
+let headings: { slug: string; text: string; depth: number }[] = []
+let post = route.kind === 'post' ? route.post : undefined
+let slice: ReturnType<typeof paginate<any>> | undefined
+let base = '/'
+let total = 0
+let heading = ''
+
+if (route.kind === 'post' && post) {
+  const entry = await getEntry('posts', post.slug)
+  if (!entry) throw new Error(`Missing content entry ${post.slug}`)
+  const rendered = await render(entry)
+  Content = rendered.Content
+  headings = rendered.headings
+    .filter((h) => h.depth === 2 || h.depth === 3)
+    .map((h) => ({ slug: h.slug, text: h.text, depth: h.depth }))
+  category = post.category
+  sub = post.subcategory
+  title = post.title
+  description = post.description
+  const cat = findCategory(post.category)
+  crumbs.push(
+    { label: cat?.title ?? post.category, href: href(`/${post.category}/`) },
+    { label: subcategoryTitle(post.subcategory), href: href(`/${post.category}/${post.subcategory}/`) },
+  )
+  jsonLd = [
+    articleJsonLd({
+      headline: post.title,
+      description: post.description,
+      url: postUrl(post.slug),
+      datePublished: post.published,
+      dateModified: post.updated,
+      authorName: post.author,
+      image: SITE.defaultOgImage,
+    }),
+    ...(post.faq.length > 0 ? [faqPageJsonLd(post.faq)] : []),
+  ]
+} else if (route.kind !== 'post') {
+  const cat = route.kind === 'hub' ? undefined : route.category
+  const s = route.kind === 'subcategory' ? route.sub : undefined
+  category = cat?.slug ?? ''
+  sub = s ?? ''
+  const all = cat ? postsIn(cat.slug, s) : [...getPosts()]
+  total = all.length
+  slice = paginate(all, route.page)
+  base = cat ? (s ? `/${cat.slug}/${s}/` : `/${cat.slug}/`) : '/'
+  heading = s ? subcategoryTitle(s) : (cat?.title ?? 'All careers guides')
+  const pageNote = route.page > 1 ? ` (page ${route.page})` : ''
+  title = `${heading}${pageNote}`
+  description = s ? `Guides about ${heading.toLowerCase()} in ${cat?.title.toLowerCase()}.` : (cat?.description ?? HUB.description)
+  if (cat) crumbs.push({ label: cat.title, href: href(`/${cat.slug}/`) })
+  if (s) crumbs.push({ label: heading, href: href(`/${cat?.slug}/${s}/`) })
+}
+
+const related = post ? relatedPosts(post) : []
+const catTitle = findCategory(category)?.title ?? ''
+const breadcrumbs = crumbs.map((c) => ({ label: c.label, href: c.href }))
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="flex w-full flex-col lg:flex-row lg:gap-8">
+    <Sidebar category={category} sub={sub} toc={headings} />
+    <article class="min-w-0 flex-1" data-pagefind-body>
+      <nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted-foreground">
+        {breadcrumbs.map((c, i) => (
+          <>
+            {i > 0 && ' / '}
+            {i === breadcrumbs.length - 1 && !post ? <span aria-current="page">{c.label}</span> : <a href={c.href} class="hover:underline">{c.label}</a>}
+          </>
+        ))}
+      </nav>
+      {post && Content ? (
+        <>
+          <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{post.title}</h1>
+          <p class="mt-2 text-lg text-muted-foreground">{post.description}</p>
+          <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <span>By {post.author}</span>
+            <span>Updated {formatDate(post.updated)}</span>
+            <span>Facts last checked {formatDate(post.lastChecked)}</span>
+            <span>{post.readingMinutes} min read</span>
+          </p>
+          <section aria-labelledby="tldr" class="mt-6 rounded-xl border bg-muted/50 p-5">
+            <h2 id="tldr" class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">TL;DR</h2>
+            <p class="leading-relaxed">{post.tldr}</p>
+          </section>
+          <div class="prose prose-neutral oriz-reading mt-6 max-w-[70ch] dark:prose-invert">
+            <Content components={components} />
+          </div>
+          <aside aria-label="About the author" class="mt-10 flex flex-col gap-2 rounded-xl border p-5 text-sm" data-pagefind-ignore>
+            <p class="font-semibold">Written by {post.author}</p>
+            <p class="text-muted-foreground">
+              {post.ymyl
+                ? 'General information, not legal, tax or financial advice. The author is not a chartered accountant or a lawyer. Rules change: check the official sources linked in the guide, or ask a qualified professional, before you act.'
+                : 'Independent guide written from public sources. Company policies differ, so check your own documents.'}{' '}
+              Last checked on {formatDate(post.lastChecked)}.
+            </p>
+            <p>Found a mistake? <a class="underline underline-offset-4" href={`${REPO_URL}/issues/new?title=${encodeURIComponent(`Fix: ${post.slug}`)}`}>Report it on GitHub</a>.</p>
+          </aside>
+          {related.length > 0 && (
+            <section aria-labelledby="related" class="mt-10" data-pagefind-ignore>
+              <h2 id="related" class="text-xl font-semibold">Related guides</h2>
+              <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
+                {related.map((item) => <PostCard post={item} />)}
+              </ul>
+            </section>
+          )}
+          <p class="mt-6 text-sm"><a class="text-muted-foreground hover:underline" href={href(`/${post.category}/`)}>More in {catTitle}</a></p>
+        </>
+      ) : slice && (
+        <>
+          <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+            {heading}{route.kind !== 'post' && route.page > 1 && <span class="text-muted-foreground"> (page {route.page})</span>}
+          </h1>
+          <p class="mt-2 text-lg text-muted-foreground">{description}</p>
+          <p class="mt-1 text-sm text-muted-foreground">{total} {total === 1 ? 'guide' : 'guides'}</p>
+          {category && !sub && (
+            <nav aria-label="Subcategories" class="mt-4">
+              <ul class="flex flex-wrap gap-2">
+                {activeSubcategories(category).map((item) => (
+                  <li>
+                    <a href={href(`/${category}/${item}/`)} class="inline-flex items-center rounded-full border px-3 py-1 text-sm hover:bg-muted">
+                      {subcategoryTitle(item)}<span class="ml-2 text-muted-foreground">{postsIn(category, item).length}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <div class="mt-6"><PostGrid posts={slice.items} /></div>
+          <Pagination base={base} page={slice.page} pages={slice.pages} />
+        </>
+      )}
+    </article>
+  </div>
+</BaseLayout>

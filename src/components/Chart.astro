@@ -1,0 +1,13 @@
+---
+import ChartView from './ChartView.tsx'
+
+interface Props {
+  type?: 'bar' | 'line'
+  title: string
+  data: Record<string, string | number>[]
+  x: string
+  y: string[]
+}
+const props = Astro.props
+---
+<ChartView client:visible {...props} />

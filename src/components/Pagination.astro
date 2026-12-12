@@ -1,0 +1,22 @@
+---
+import { href } from '~/lib/site'
+
+interface Props {
+  /** Path of page 1, ending in a slash, for example /salary-ctc/. */
+  base: string
+  page: number
+  pages: number
+}
+const { base, page, pages } = Astro.props
+const url = (n: number) => href(n === 1 ? base : `${base}page/${n}/`)
+const item = 'inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm hover:bg-muted'
+---
+{pages > 1 && (
+  <nav aria-label="Pages" class="mt-6 flex flex-wrap items-center gap-2">
+    {page > 1 && <a href={url(page - 1)} class={item} rel="prev">Previous</a>}
+    {Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
+      n === page ? <span aria-current="page" class={`${item} bg-primary text-primary-foreground`}>{n}</span> : <a href={url(n)} class={item}>{n}</a>,
+    )}
+    {page < pages && <a href={url(page + 1)} class={item} rel="next">Next</a>}
+  </nav>
+)}

@@ -1,0 +1,6 @@
+---
+import { Mermaid as MermaidView } from './MermaidView.tsx'
+
+const { chart } = Astro.props
+---
+<MermaidView client:visible chart={chart} />
