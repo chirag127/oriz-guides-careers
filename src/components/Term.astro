@@ -1,4 +1,5 @@
 ---
+import { Button } from '@chirag127/oriz-shell/ui/button'
 import { GLOSSARY } from '~/lib/glossary'
 
 const { id } = Astro.props
@@ -7,7 +8,12 @@ const popoverId = `term-${id}`
 ---
 {term ? (
   <>
-    <button type="button" popovertarget={popoverId} class="cursor-help rounded-sm font-[inherit] text-inherit underline decoration-dotted decoration-from-font underline-offset-4 hover:decoration-solid focus-visible:outline-2 focus-visible:outline-ring"><slot /></button>
+    <Button
+      type="button"
+      variant="link"
+      popoverTarget={popoverId}
+      className="inline h-auto cursor-help p-0 align-baseline font-[inherit] text-inherit underline decoration-dotted decoration-from-font underline-offset-4 hover:decoration-solid"
+    ><slot /></Button>
     <span id={popoverId} popover="auto" role="note" class="term-popover rounded-xl border bg-popover p-4 text-sm leading-relaxed text-popover-foreground shadow-lg">
       <strong class="mb-1 block text-base">{term.term}</strong>
       {term.definition}

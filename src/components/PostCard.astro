@@ -1,4 +1,6 @@
 ---
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
 import { formatDate } from '~/lib/format'
 import type { Post } from '~/lib/content'
 import { href } from '~/lib/site'
@@ -10,13 +12,19 @@ interface Props {
 const { post } = Astro.props
 ---
 <li>
-  <a href={href(`/${post.slug}/`)} class="card-hover block h-full rounded-lg border bg-card p-4 hover:bg-muted">
-    <p class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      {post.type === 'pillar' && <span class="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Complete guide</span>}
-      <span>{subcategoryTitle(post.subcategory)}</span>
-    </p>
-    <h3 class="mt-1 text-lg font-semibold leading-snug">{post.title}</h3>
-    <p class="mt-1 line-clamp-3 text-sm text-muted-foreground">{post.description}</p>
-    <p class="mt-2 text-xs text-muted-foreground">Updated {formatDate(post.updated)} · {post.readingMinutes} min read</p>
+  <a href={href(`/${post.slug}/`)} class="card-hover block h-full rounded-xl no-underline">
+    <Card size="sm" className="h-full hover:bg-muted">
+      <CardHeader>
+        <CardDescription className="flex flex-wrap items-center gap-2">
+          {post.type === 'pillar' && <Badge>Complete guide</Badge>}
+          <span>{subcategoryTitle(post.subcategory)}</span>
+        </CardDescription>
+        <CardTitle className="text-lg leading-snug font-semibold">{post.title}</CardTitle>
+      </CardHeader>
+      <CardContent className="gap-2">
+        <p class="line-clamp-3 text-sm text-muted-foreground">{post.description}</p>
+        <p class="text-xs text-muted-foreground">Updated {formatDate(post.updated)} · {post.readingMinutes} min read</p>
+      </CardContent>
+    </Card>
   </a>
 </li>

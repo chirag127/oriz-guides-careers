@@ -1,5 +1,8 @@
 ---
 import { getEntry, render } from 'astro:content'
+import { badgeVariants } from '@chirag127/oriz-shell/ui/badge'
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@chirag127/oriz-shell/ui/breadcrumb'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
 import Callout from '~/components/Callout.astro'
 import Chart from '~/components/Chart.astro'
 import Mermaid from '~/components/Mermaid.astro'
@@ -97,14 +100,18 @@ const breadcrumbs = crumbs.map((c) => ({ label: c.label, href: c.href }))
   <div class="flex w-full flex-col lg:flex-row lg:gap-8">
     <Sidebar category={category} sub={sub} toc={headings} />
     <article class="min-w-0 flex-1" data-pagefind-body>
-      <nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted-foreground">
-        {breadcrumbs.map((c, i) => (
-          <>
-            {i > 0 && ' / '}
-            {i === breadcrumbs.length - 1 && !post ? <span aria-current="page">{c.label}</span> : <a href={c.href} class="hover:underline">{c.label}</a>}
-          </>
-        ))}
-      </nav>
+      <Breadcrumb aria-label="Breadcrumb" className="mb-3">
+        <BreadcrumbList>
+          {breadcrumbs.map((c, i) => (
+            <>
+              {i > 0 && <BreadcrumbSeparator />}
+              <BreadcrumbItem>
+                {i === breadcrumbs.length - 1 && !post ? <BreadcrumbPage>{c.label}</BreadcrumbPage> : <BreadcrumbLink href={c.href}>{c.label}</BreadcrumbLink>}
+              </BreadcrumbItem>
+            </>
+          ))}
+        </BreadcrumbList>
+      </Breadcrumb>
       {post && Content ? (
         <>
           <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{post.title}</h1>
@@ -115,14 +122,20 @@ const breadcrumbs = crumbs.map((c) => ({ label: c.label, href: c.href }))
             <span>Facts last checked {formatDate(post.lastChecked)}</span>
             <span>{post.readingMinutes} min read</span>
           </p>
-          <section aria-labelledby="tldr" class="mt-6 rounded-xl border bg-muted/50 p-5">
-            <h2 id="tldr" class="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">TL;DR</h2>
-            <p class="leading-relaxed">{post.tldr}</p>
+          <section aria-labelledby="tldr" class="mt-6">
+            <Card className="bg-muted/50">
+              <CardContent>
+                <h2 id="tldr" class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">TL;DR</h2>
+                <p class="leading-relaxed">{post.tldr}</p>
+              </CardContent>
+            </Card>
           </section>
           <div class="prose prose-neutral oriz-reading mt-6 max-w-[70ch] dark:prose-invert">
             <Content components={components} />
           </div>
-          <aside aria-label="About the author" class="mt-10 flex flex-col gap-2 rounded-xl border p-5 text-sm" data-pagefind-ignore>
+          <aside aria-label="About the author" class="mt-10" data-pagefind-ignore>
+          <Card>
+          <CardContent className="gap-2">
             <p class="font-semibold">Written by {post.author}</p>
             <p class="text-muted-foreground">
               {post.ymyl
@@ -131,6 +144,8 @@ const breadcrumbs = crumbs.map((c) => ({ label: c.label, href: c.href }))
               Last checked on {formatDate(post.lastChecked)}.
             </p>
             <p>Found a mistake? <a class="underline underline-offset-4" href={`${REPO_URL}/issues/new?title=${encodeURIComponent(`Fix: ${post.slug}`)}`}>Report it on GitHub</a>.</p>
+          </CardContent>
+          </Card>
           </aside>
           {related.length > 0 && (
             <section aria-labelledby="related" class="mt-10" data-pagefind-ignore>
@@ -154,7 +169,7 @@ const breadcrumbs = crumbs.map((c) => ({ label: c.label, href: c.href }))
               <ul class="flex flex-wrap gap-2">
                 {activeSubcategories(category).map((item) => (
                   <li>
-                    <a href={href(`/${category}/${item}/`)} class="inline-flex items-center rounded-full border px-3 py-1 text-sm hover:bg-muted">
+                    <a href={href(`/${category}/${item}/`)} class={`${badgeVariants({ variant: 'outline' })} h-auto px-3 py-1 text-sm`}>
                       {subcategoryTitle(item)}<span class="ml-2 text-muted-foreground">{postsIn(category, item).length}</span>
                     </a>
                   </li>
