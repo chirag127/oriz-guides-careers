@@ -1,0 +1,23 @@
+---
+import { Alert, AlertDescription, AlertTitle } from '@chirag127/oriz-shell/ui/alert';
+import { InfoIcon, LightbulbIcon, TriangleAlertIcon } from 'lucide-react';
+
+interface Props {
+  type?: 'info' | 'warning' | 'tip';
+  title?: string;
+}
+const { type = 'info', title } = Astro.props;
+const styles = {
+  info: { Icon: InfoIcon, cls: 'border-sky-500/40 bg-sky-500/5' },
+  warning: { Icon: TriangleAlertIcon, cls: 'border-amber-500/50 bg-amber-500/5' },
+  tip: { Icon: LightbulbIcon, cls: 'border-emerald-500/40 bg-emerald-500/5' },
+} as const;
+const style = styles[type] ?? styles.info;
+const Icon = style.Icon;
+---
+
+<Alert role="note" className={`not-prose my-6 border-l-4 p-4 ${style.cls}`}>
+  <Icon aria-hidden="true" />
+  <AlertTitle className="font-semibold">{title ?? ''}</AlertTitle>
+  <AlertDescription className="text-foreground [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"><slot /></AlertDescription>
+</Alert>

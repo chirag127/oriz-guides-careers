@@ -1,0 +1,42 @@
+---
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
+
+interface Props {
+  chart: string;
+}
+const { chart } = Astro.props;
+---
+
+<Card size="sm" className="mermaid-block not-prose my-6 overflow-x-auto" data-chart={chart}>
+  <CardContent><pre class="text-xs whitespace-pre-wrap text-muted-foreground">{chart}</pre></CardContent>
+</Card>
+
+<script>
+  // The static HTML holds the diagram source. The mermaid library loads only when a diagram nears the viewport.
+  const blocks = document.querySelectorAll<HTMLElement>('.mermaid-block');
+  let counter = 0;
+  const render = async (node: HTMLElement) => {
+    const chart = node.dataset.chart ?? '';
+    try {
+      const { default: mermaid } = await import('mermaid');
+      const dark = document.documentElement.classList.contains('dark');
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
+      counter += 1;
+      const { svg } = await mermaid.render(`mermaid-${counter}`, chart);
+      node.innerHTML = `<div class="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full">${svg}</div>`;
+    } catch (error) {
+      console.warn('Mermaid render failed', error);
+    }
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        void render(entry.target as HTMLElement);
+      }
+    },
+    { rootMargin: '300px 0px' },
+  );
+  for (const block of blocks) observer.observe(block);
+</script>

@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+import type { NavItem } from '@chirag127/oriz-shell';
+import Base from '@chirag127/oriz-shell/BaseLayout.astro';
+import Footer from '@chirag127/oriz-shell/Footer.astro';
+import Header from '@chirag127/oriz-shell/Header.astro';
+import BlogNav from '../components/BlogNav.astro';
+import { getAllPosts, postsInCategory } from '../lib/posts';
+import { BASE_PATH, categoryPath, HUB_URL, PRIVACY_URL, SITE_NAME, SITE_TAGLINE, SOURCE_URL, withBase } from '../lib/site';
+import { CATEGORIES } from '../lib/taxonomy';
+
+interface Props {
+  title?: string;
+  description?: string;
+  jsonLd?: Record<string, unknown>[];
+  /** Hub-relative crumbs after "Blog > Business". Hrefs are hub-relative paths such as /gst/. */
+  crumbs?: { label: string; href: string }[];
+  noindex?: boolean;
+}
+const { title, description = SITE_TAGLINE, jsonLd = [], crumbs, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: GST, MSME, startups and creator income`;
+const breadcrumbs: NavItem[] | undefined = crumbs
+  ? [
+      { label: 'Blog', href: '/blog/' },
+      { label: 'Business', href: `${BASE_PATH}/` },
+      ...crumbs.map((c) => ({ label: c.label, href: withBase(c.href) })),
+    ]
+  : undefined;
+const nav: NavItem[] = [
+  { label: 'Home', href: `${BASE_PATH}/` },
+  { label: 'Glossary', href: `${BASE_PATH}/glossary/` },
+  { label: 'All blog hubs', href: 'https://oriz.in/blog/' },
+];
+const categories = CATEGORIES.filter((c) => postsInCategory(c.slug).length > 0);
+const links: NavItem[] = categories.map((c) => ({ label: c.title, href: withBase(categoryPath(c.slug)) }));
+const more: NavItem[] = [
+  { label: 'Glossary', href: `${BASE_PATH}/glossary/` },
+  { label: 'Privacy policy', href: PRIVACY_URL },
+  { label: 'Source code (MIT)', href: SOURCE_URL },
+];
+void getAllPosts;
+---
+
+<Base
+  title={fullTitle}
+  description={description}
+  siteName={SITE_NAME}
+  siteUrl={HUB_URL}
+  jsonLd={jsonLd}
+  breadcrumbs={breadcrumbs}
+  noindex={noindex}
+>
+  <Header slot="header" name="Oriz Business" section="Business" badge="BIZ" homeHref={`${BASE_PATH}/`} nav={nav} />
+  <div slot="sidebar" class="no-print hidden w-64 shrink-0 border-r lg:block">
+    <div class="sticky top-0 max-h-svh overflow-y-auto p-3">
+      <BlogNav />
+    </div>
+  </div>
+  <BlogNav variant="mobile" />
+  <slot />
+  <Footer
+    slot="footer"
+    name={SITE_NAME}
+    blurb="Plain guides to GST, MSME rules, loans, selling online, startups and creator income in India. General information, not advice."
+    sectionTitle="Categories"
+    links={links}
+    more={more}
+    credit="General information, not advice."
+  />
+</Base>

@@ -1,0 +1,69 @@
+---
+import { Button } from '@chirag127/oriz-shell/ui/button';
+import { paginate } from '../lib/paginate';
+import { type Post, postsInCategory, postsInSubcategory } from '../lib/posts';
+import { activeSubcategories } from '../lib/routes';
+import { categoryPath, PAGE_SIZE, subcategoryPath, withBase } from '../lib/site';
+import type { Category, Subcategory } from '../lib/taxonomy';
+import PostGrid from './PostGrid.astro';
+
+interface Props {
+  category: Category;
+  subcategory?: Subcategory;
+  page: number;
+}
+const { category, subcategory, page } = Astro.props;
+const posts: readonly Post[] = subcategory
+  ? postsInSubcategory(category.slug, subcategory.slug)
+  : postsInCategory(category.slug);
+const slice = paginate(posts, page, PAGE_SIZE);
+const href = (n: number) =>
+  withBase(subcategory ? subcategoryPath(category.slug, subcategory.slug, n) : categoryPath(category.slug, n));
+const subs = activeSubcategories(category);
+const pages = Array.from({ length: slice.pageCount }, (_, i) => i + 1);
+const pageLink = 'min-w-9';
+---
+
+<header>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+    {subcategory ? subcategory.title : category.title}
+    {page > 1 && <span class="text-muted-foreground"> · page {page}</span>}
+  </h1>
+  <p class="mt-2 max-w-3xl text-lg text-muted-foreground">
+    {subcategory ? `${category.title} guides on ${subcategory.title.toLowerCase()}.` : category.description}
+  </p>
+  <p class="mt-2 text-sm text-muted-foreground">{posts.length} {posts.length === 1 ? 'guide' : 'guides'}</p>
+</header>
+
+{
+  subs.length > 0 && (
+    <nav aria-label={`${category.title} topics`} class="mt-6 flex flex-wrap gap-2">
+      <Button asChild variant={!subcategory ? 'default' : 'outline'} size="sm" className="rounded-full">
+        <a href={withBase(categoryPath(category.slug))} aria-current={!subcategory ? 'page' : undefined}>All</a>
+      </Button>
+      {subs.map((sub) => (
+        <Button asChild variant={subcategory?.slug === sub.slug ? 'default' : 'outline'} size="sm" className="rounded-full">
+          <a href={withBase(subcategoryPath(category.slug, sub.slug))} aria-current={subcategory?.slug === sub.slug ? 'page' : undefined}>{sub.title}</a>
+        </Button>
+      ))}
+    </nav>
+  )
+}
+
+<div class="mt-8"><PostGrid posts={slice.items} /></div>
+
+{
+  slice.pageCount > 1 && (
+    <nav aria-label="Pages" class="mt-8 flex flex-wrap items-center gap-2">
+      {page > 1 && <Button asChild variant="outline" className={pageLink}><a href={href(page - 1)} rel="prev">Newer</a></Button>}
+      {pages.map((n) =>
+        n === page ? (
+          <Button asChild variant="default" className={pageLink}><span aria-current="page">{n}</span></Button>
+        ) : (
+          <Button asChild variant="outline" className={pageLink}><a href={href(n)}>{n}</a></Button>
+        ),
+      )}
+      {page < slice.pageCount && <Button asChild variant="outline" className={pageLink}><a href={href(page + 1)} rel="next">Older</a></Button>}
+    </nav>
+  )
+}

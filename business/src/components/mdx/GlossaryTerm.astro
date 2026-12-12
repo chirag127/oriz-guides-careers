@@ -1,0 +1,38 @@
+---
+import { Button } from '@chirag127/oriz-shell/ui/button';
+import { glossaryEntry } from '../../lib/glossary';
+import { BASE_PATH } from '../../lib/site';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const entry = glossaryEntry(id);
+const popoverId = `glossary-${id}`;
+---
+
+{
+  entry ? (
+    <>
+      <Button
+        type="button"
+        variant="link"
+        popoverTarget={popoverId}
+        className="not-prose h-auto cursor-help p-0 align-baseline font-[inherit] text-inherit underline decoration-dotted decoration-muted-foreground hover:decoration-foreground"
+      ><slot /></Button>
+      <span
+        id={popoverId}
+        popover="auto"
+        class="m-auto max-w-xs rounded-lg border bg-popover p-4 text-sm text-popover-foreground shadow-lg backdrop:bg-black/20"
+      >
+        <span class="block font-semibold">{entry.term}</span>
+        <span class="mt-1 block text-muted-foreground">{entry.definition}</span>
+        <Button asChild variant="link" size="sm" className="mt-2 h-auto p-0">
+          <a href={`${BASE_PATH}/glossary/#${entry.id}`}>Full glossary</a>
+        </Button>
+      </span>
+    </>
+  ) : (
+    <slot />
+  )
+}

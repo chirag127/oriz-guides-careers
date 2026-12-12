@@ -1,0 +1,67 @@
+---
+import { ArrowRightIcon } from 'lucide-react';
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card';
+import PostGrid from '../components/PostGrid.astro';
+import BlogLayout from '../layouts/BlogLayout.astro';
+import { webSiteJsonLd } from '../lib/jsonld';
+import { getAllPosts, postsInCategory } from '../lib/posts';
+import { categoryPath, withBase } from '../lib/site';
+import { CATEGORIES } from '../lib/taxonomy';
+
+const posts = getAllPosts();
+const pillars = posts.filter((post) => post.type === 'pillar');
+const latest = posts.filter((post) => post.type !== 'pillar').slice(0, 8);
+const categories = CATEGORIES.map((category) => ({ category, count: postsInCategory(category.slug).length })).filter(
+  (item) => item.count > 0,
+);
+---
+
+<BlogLayout
+  title="Oriz Business Blog"
+  description="Plain-language guides to GST, MSME registration, business loans, selling online, startups and creator income in India, with primary sources."
+  jsonLd={[webSiteJsonLd()]}
+  crumbs={[]}
+>
+  <header>
+    <p class="text-sm font-medium text-muted-foreground">Oriz blog / Business</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+      Run a small business in India with fewer surprises
+    </h1>
+    <p class="mt-3 max-w-3xl text-lg text-muted-foreground">
+      GST, MSME rules, loans, selling online, startups and creator income, explained in plain words. Every guide
+      cites the official source and shows when it was last checked.
+    </p>
+  </header>
+
+  <section aria-labelledby="pillars" class="mt-8">
+    <h2 id="pillars" class="mb-4 text-xl font-semibold">Start with a complete guide</h2>
+    <PostGrid posts={pillars} />
+  </section>
+
+  <section aria-labelledby="categories" class="mt-12">
+    <h2 id="categories" class="mb-4 text-xl font-semibold">Browse by topic</h2>
+    <ul class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))]">
+      {
+        categories.map(({ category, count }) => (
+          <li>
+            <Card size="sm" className="group relative h-full hover:bg-muted">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between text-lg font-semibold">
+                  <a href={withBase(categoryPath(category.slug))} class="after:absolute after:inset-0">{category.title}</a>
+                  <ArrowRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                </CardTitle>
+                <CardDescription>{category.description}</CardDescription>
+              </CardHeader>
+              <CardFooter className="text-muted-foreground">{count} {count === 1 ? 'guide' : 'guides'}</CardFooter>
+            </Card>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="latest" class="mt-12">
+    <h2 id="latest" class="mb-4 text-xl font-semibold">Latest guides</h2>
+    <PostGrid posts={latest} />
+  </section>
+</BlogLayout>

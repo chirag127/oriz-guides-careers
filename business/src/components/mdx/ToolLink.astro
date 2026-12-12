@@ -1,0 +1,25 @@
+---
+import { Badge } from '@chirag127/oriz-shell/ui/badge';
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
+import { ArrowUpRightIcon } from 'lucide-react';
+import { TOOLS } from '../../lib/tools';
+
+interface Props {
+  app: string;
+  tool: string;
+}
+const { app, tool } = Astro.props;
+const target = TOOLS[`${app}/${tool}`];
+if (!target) throw new Error(`Unknown ToolLink ${app}/${tool}: add it to TOOLS in src/lib/tools.ts`);
+---
+
+<Card size="sm" className="not-prose group relative my-6 hover:bg-muted">
+  <CardContent className="flex-row items-center justify-between gap-4">
+    <div class="grid gap-1">
+      <Badge variant="secondary" className="w-fit">Free tool</Badge>
+      <a href={target.href} class="font-semibold after:absolute after:inset-0 group-hover:underline">{target.title}</a>
+      <span class="text-sm text-muted-foreground">{target.text}</span>
+    </div>
+    <ArrowUpRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+  </CardContent>
+</Card>

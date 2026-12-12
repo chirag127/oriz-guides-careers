@@ -1,0 +1,31 @@
+---
+import { postsInCategory } from '../lib/posts';
+import { activeSubcategories } from '../lib/routes';
+import { BASE_PATH, categoryPath, subcategoryPath, withBase } from '../lib/site';
+import { CATEGORIES } from '../lib/taxonomy';
+import { BrowseTopics, TopicNav } from './TopicNav';
+
+interface Props {
+  /** "mobile" renders the collapsible phone version. */
+  variant?: 'sidebar' | 'mobile';
+}
+const { variant = 'sidebar' } = Astro.props;
+const current = Astro.url.pathname;
+const groups = CATEGORIES.filter((c) => postsInCategory(c.slug).length > 0).map((category) => ({
+  title: category.title,
+  href: withBase(categoryPath(category.slug)),
+  subs: activeSubcategories(category).map((sub) => ({
+    title: sub.title,
+    href: withBase(subcategoryPath(category.slug, sub.slug)),
+  })),
+}));
+const props = {
+  groups,
+  current,
+  home: `${BASE_PATH}/`,
+  glossary: `${BASE_PATH}/glossary/`,
+  hubs: 'https://oriz.in/blog/',
+};
+---
+
+{variant === 'mobile' ? <BrowseTopics {...props} client:visible /> : <TopicNav {...props} client:visible />}

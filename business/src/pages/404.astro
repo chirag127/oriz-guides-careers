@@ -1,0 +1,17 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro';
+import { postsInCategory } from '../lib/posts';
+import { categoryPath, withBase } from '../lib/site';
+import { CATEGORIES } from '../lib/taxonomy';
+
+const categories = CATEGORIES.filter((c) => postsInCategory(c.slug).length > 0);
+---
+
+<BlogLayout title="Page not found" description="This page does not exist. Pick a topic from the business blog instead." noindex>
+  <h1 class="text-3xl font-bold">Page not found</h1>
+  <p class="mt-2 text-lg text-muted-foreground">This page does not exist. Try one of these topics instead:</p>
+  <ul class="mt-6 grid gap-2">
+    <li><a class="font-medium hover:underline" href={withBase('/')}>Business blog home</a></li>
+    {categories.map((c) => <li><a class="font-medium hover:underline" href={withBase(categoryPath(c.slug))}>{c.title}</a></li>)}
+  </ul>
+</BlogLayout>

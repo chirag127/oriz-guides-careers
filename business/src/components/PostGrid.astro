@@ -1,0 +1,48 @@
+---
+import { Badge } from '@chirag127/oriz-shell/ui/badge';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card';
+import { BookOpenIcon } from 'lucide-react';
+import { formatDate } from '../lib/format';
+import type { Post } from '../lib/posts';
+import { postPath, withBase } from '../lib/site';
+import { findCategory, findSubcategory } from '../lib/taxonomy';
+
+interface Props {
+  posts: readonly Post[];
+}
+const { posts } = Astro.props;
+---
+
+<ul class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+  {
+    posts.map((post) => {
+      const category = findCategory(post.category);
+      const sub = findSubcategory(post.category, post.subcategory);
+      return (
+        <li>
+          <Card size="sm" className="group relative h-full hover:bg-muted">
+            <CardHeader>
+              <CardDescription className="flex flex-wrap items-center gap-2">
+                {post.type === 'pillar' && (
+                  <Badge variant="outline">
+                    <BookOpenIcon aria-hidden="true" /> Complete guide
+                  </Badge>
+                )}
+                <span>{category?.title}{sub ? ` · ${sub.title}` : ''}</span>
+              </CardDescription>
+              <CardTitle className="text-lg font-semibold leading-snug">
+                <a href={withBase(postPath(post.slug))} class="after:absolute after:inset-0 group-hover:underline">{post.title}</a>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p class="line-clamp-3 text-muted-foreground">{post.description}</p>
+            </CardContent>
+            <CardFooter className="text-muted-foreground">
+              {post.readingMinutes} min read · Updated {formatDate(post.updated)}
+            </CardFooter>
+          </Card>
+        </li>
+      );
+    })
+  }
+</ul>

@@ -1,0 +1,32 @@
+---
+import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card';
+import { formatValue } from '../../lib/chart';
+
+interface Props {
+  spec: { type: 'bar'; title: string; unit?: string; data: { label: string; value: number }[] };
+}
+const { spec } = Astro.props;
+const max = Math.max(...spec.data.map((d) => Math.abs(d.value)), 0);
+---
+
+<Card size="sm" className="not-prose my-6">
+  <CardHeader><CardTitle className="font-semibold">{spec.title}</CardTitle></CardHeader>
+  <CardContent>
+    <ul class="grid gap-2.5">
+      {
+        spec.data.map((item) => {
+          const width = max === 0 ? 0 : Math.max(1, (Math.abs(item.value) / max) * 100);
+          return (
+            <li class="grid gap-1 text-sm sm:grid-cols-[minmax(0,14rem)_1fr] sm:items-center sm:gap-3">
+              <span class="text-muted-foreground">{item.label}</span>
+              <span class="flex items-center gap-2">
+                <span class="h-3 rounded-sm bg-primary/80" style={`width:${width}%`} aria-hidden="true" />
+                <span class="shrink-0 font-medium tabular-nums">{formatValue(item.value, spec.unit)}</span>
+              </span>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </CardContent>
+</Card>

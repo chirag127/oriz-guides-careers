@@ -1,0 +1,92 @@
+@import '@chirag127/oriz-design/globals.css';
+@plugin "@tailwindcss/typography";
+@source '../../node_modules/@chirag127/oriz-shell/src';
+
+html {
+  font-size: 18px;
+  scroll-behavior: smooth;
+}
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+code, kbd, samp {
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Article prose on the shared kit tokens. */
+.blog-prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: var(--muted);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+.blog-prose :where(h2, h3, h4) {
+  scroll-margin-top: 1.5rem;
+}
+.blog-prose a {
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklch, var(--foreground) 35%, transparent);
+}
+.blog-prose a:hover {
+  text-decoration-color: var(--foreground);
+}
+.blog-prose pre {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--muted) !important;
+  color: var(--foreground) !important;
+}
+.blog-prose pre code,
+.blog-prose pre span {
+  color: inherit !important;
+}
+.blog-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+.blog-prose th {
+  text-align: left;
+  font-weight: 600;
+  background-color: var(--muted);
+}
+.blog-prose th,
+.blog-prose td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+@media print {
+  [data-oriz-header],
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}

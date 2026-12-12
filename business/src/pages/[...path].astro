@@ -1,0 +1,58 @@
+---
+import Listing from '../components/Listing.astro';
+import PostView from '../components/PostView.astro';
+import BlogLayout from '../layouts/BlogLayout.astro';
+import { extractFaq } from '../lib/faq';
+import { articleJsonLd, faqJsonLd } from '../lib/jsonld';
+import { allRoutePaths, resolveRoute } from '../lib/routes';
+import { absoluteUrl, categoryPath, postPath, subcategoryPath } from '../lib/site';
+import { findCategory, findSubcategory } from '../lib/taxonomy';
+
+export function getStaticPaths() {
+  return allRoutePaths().map((path) => ({ params: { path: path.join('/') } }));
+}
+
+const route = resolveRoute((Astro.params.path ?? '').split('/').filter(Boolean));
+if (!route) throw new Error(`No route for ${Astro.params.path}`);
+
+let title: string;
+let description: string | undefined;
+let crumbs: { label: string; href: string }[];
+let jsonLd: Record<string, unknown>[] = [];
+
+if (route.kind === 'post') {
+  const { post } = route;
+  const category = findCategory(post.category);
+  const sub = findSubcategory(post.category, post.subcategory);
+  if (!category || !sub) throw new Error(`${post.file}: taxonomy lookup failed`);
+  title = post.title;
+  description = post.description;
+  crumbs = [
+    { label: category.title, href: categoryPath(category.slug) },
+    { label: sub.title, href: subcategoryPath(category.slug, sub.slug) },
+    { label: post.title, href: postPath(post.slug) },
+  ];
+  const faq = extractFaq(post.body);
+  jsonLd = [articleJsonLd(post, absoluteUrl(postPath(post.slug))), ...(faq.length > 0 ? [faqJsonLd(faq)] : [])];
+} else {
+  const suffix = route.page > 1 ? ` (page ${route.page})` : '';
+  if (route.kind === 'category') {
+    title = `${route.category.title} guides${suffix}`;
+    description = route.category.description;
+    crumbs = [{ label: route.category.title, href: categoryPath(route.category.slug) }];
+  } else {
+    title = `${route.subcategory.title}: ${route.category.title} guides${suffix}`;
+    description = `${route.category.title} guides on ${route.subcategory.title.toLowerCase()} for Indian small businesses.`;
+    crumbs = [
+      { label: route.category.title, href: categoryPath(route.category.slug) },
+      { label: route.subcategory.title, href: subcategoryPath(route.category.slug, route.subcategory.slug) },
+    ];
+  }
+}
+---
+
+<BlogLayout title={title} description={description} jsonLd={jsonLd} crumbs={crumbs}>
+  {route.kind === 'post' && <PostView post={route.post} />}
+  {route.kind === 'category' && <Listing category={route.category} page={route.page} />}
+  {route.kind === 'subcategory' && <Listing category={route.category} subcategory={route.subcategory} page={route.page} />}
+</BlogLayout>
