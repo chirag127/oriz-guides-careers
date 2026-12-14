@@ -27,7 +27,7 @@ export function postUrl(slug: string): string {
 /** Oriz tool links used by <ToolLink app tool>. Unknown tools fall back to the app root. */
 const TOOL_PATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   money: {},
-  documents: { 'pdf-text': '/pdf/extract-text/', resume: '/resume/', invoice: '/invoice/' },
+  documents: { 'pdf-text': '/tools/files/pdf-to-text/', resume: '/resume/', invoice: '/invoice/' },
 };
 
 export function toolHref(app: string, tool: string): string {
