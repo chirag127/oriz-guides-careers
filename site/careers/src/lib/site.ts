@@ -33,6 +33,6 @@ const TOOL_PATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 export function toolHref(app: string, tool: string): string {
   const mapped = TOOL_PATHS[app]?.[tool];
   if (mapped) return `https://oriz.in${mapped}`;
-  if (app === 'documents') return 'https://oriz.in/pdf/';
+  if (app === 'documents') return 'https://oriz.in/tools/files/';
   return `https://oriz.in/${app}/${tool}/`;
 }
