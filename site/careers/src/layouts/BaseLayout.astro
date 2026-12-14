@@ -1,12 +1,14 @@
 ---
 import '~/styles/global.css'
-import Base from '@chirag127/oriz-shell/BaseLayout.astro'
-import Footer from '@chirag127/oriz-shell/Footer.astro'
-import Header from '@chirag127/oriz-shell/Header.astro'
+import GuideLayout from '@chirag127/oriz-shell/GuideLayout.astro';
 import { BLOG_URL, href, REPO_URL, SITE } from '~/lib/site'
 import { CATEGORIES, HUB } from '~/lib/taxonomy'
 
 interface Props {
+  summary?: string;
+  checklist?: readonly string[];
+  sources?: readonly (string | { label: string; href: string })[];
+  related?: readonly { title: string; href: string; description?: string }[];
   title?: string
   description?: string
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
@@ -23,9 +25,29 @@ const more = [
   { label: 'Free tools', href: 'https://oriz.in/tools/' },
   { label: 'Source code (MIT)', href: REPO_URL },
 ]
+const guide = {
+  summary: Astro.props.summary,
+  checklist: Astro.props.checklist,
+  sources: Astro.props.sources,
+  related: Astro.props.related,
+};
 ---
-<Base title={title} description={description} siteName={SITE.name} siteUrl={SITE.url} jsonLd={ld}>
-  <Header slot="header" name="Oriz Careers" homeHref={href('/')} section="Careers" nav={nav} />
+<GuideLayout
+  title={title}
+  description={description}
+  siteName={SITE.name}
+  siteUrl={SITE.url}
+  jsonLd={ld}
+  name="Oriz Careers"
+  homeHref={href('/')}
+  section="Careers"
+  nav={nav}
+  blurb="Plain, sourced guides to Indian salaries, offers and workplace rights. No job listings."
+  sectionTitle="Topics"
+  links={topics}
+  more={more}
+  credit="General information, not legal, tax or financial advice."
+  {...guide}
+>
   <slot />
-  <Footer slot="footer" name="Oriz Careers" blurb="Plain, sourced guides to Indian salaries, offers and workplace rights. No job listings." sectionTitle="Topics" links={topics} more={more} credit="General information, not legal, tax or financial advice." />
-</Base>
+</GuideLayout>
