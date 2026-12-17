@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: Oriz Blog Business knowledge
 description: Content layout, frontmatter, migration and decisions for the business hub of the oriz.in blog (small business, GST, startups, creators).
-license: "MIT"
+license: "AGPL-3.0-or-later"
 ---
 
 # Oriz Blog Business knowledge

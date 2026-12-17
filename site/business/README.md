@@ -35,4 +35,4 @@ pnpm preview        # serve out/ at http://127.0.0.1:4323/blog/business/
 
 ## License
 
-MIT
+AGPL-3.0-or-later
