@@ -15,7 +15,7 @@ careers. No job listings. Read `okf/index.md` first.
 
 ## Stack
 
-- Astro 7 static site, `base: '/blog/careers'`. Shared shell and tokens from `@chirag127/oriz-shell` and `oriz-design` (`file:../oriz-kit/packages/*`). Posts are MDX in a content collection (`src/content.config.ts`); frontmatter is validated in `src/lib/content.ts`.
+- Astro 7 static site, `base: '/blog/careers'`. Shared shell and tokens from `@chirag127/oriz-shell` and `oriz-design` (`file:../../../../../../../oriz-misc/subs/oriz-kit/packages/*`). Posts are MDX in a content collection (`src/content.config.ts`); frontmatter is validated in `src/lib/content.ts`.
 - Look copies oriz-finance: full width, left sidebar, rounded card grid, 18px reading text. Install with `npm install --legacy-peer-deps`.
 - Hosted as an assets-only Cloudflare Worker (`wrangler.jsonc`, `dist/`). Deploy to workers.dev only.
 

@@ -28,8 +28,8 @@ stale_after: 2027-06-11
   `@mdx-js/mdx` `evaluate` at build time in `lib/mdx.ts`.
 - Kit packages vendored as tarballs in `vendor/` (`file:` dependencies): `@chirag127/layout` 0.2.1, `seo` 0.2.0,
   `consent` 0.2.0, `ads` 0.2.0 (oriz-kit 4c246dd). Refresh them by copying from the oriz-kit `.tarballs/` folder
-  (workspace path `repos/own/public/oriz-in/kit/.tarballs/`, three levels up from this hub as
-  `../../../kit/.tarballs/`) and run `pnpm install`. No script or config reads that path.
+  (workspace path `repos/own/public/oriz-site/subs/oriz-misc/subs/oriz-kit/.tarballs/`, seven levels up from this site folder as
+  `../../../../../../../oriz-misc/subs/oriz-kit/.tarballs/`) and run `pnpm install`. No script or config reads that path.
   Delete `.next/` before the next build after a kit update; a stale cache keeps old kit CSS.
 - Layout 0.2.1: the desktop sidebar collapses to a 56 px rail and peeks a 256 px overlay on hover or focus
   (`collapsible` defaults to true), tooltips are Base UI and load lazily, and the header search label truncates

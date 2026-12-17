@@ -22,7 +22,7 @@ generated:
 ## Page parts
 
 - Look copied from oriz-finance: full width, left sidebar of categories, rounded auto-fit card grid, 18px reading text, shared header with the round O mark and "Oriz Business", header not sticky on desktop.
-- Shell from `@chirag127/oriz-shell` (BaseLayout, Header, Footer) and tokens from `@chirag127/oriz-design`, both linked with `file:../oriz-kit/packages/...`.
+- Shell from `@chirag127/oriz-shell` (BaseLayout, Header, Footer) and tokens from `@chirag127/oriz-design`, both linked with `file:../../../../../../../oriz-misc/subs/oriz-kit/packages/...`.
 - Post page: breadcrumbs, TL;DR from frontmatter, in-content TOC (below 1280px), right "On this page" TOC with scroll highlight (from 1280px), MDX body, sources, related posts (tag and taxonomy score, no AI).
 - JSON-LD built in `src/lib/jsonld.ts`: WebSite, Article, BreadcrumbList (from the shell) and FAQPage (only from the visible FAQ section).
 - Charts are server-rendered HTML bars (no chart JS). Mermaid loads lazily near the viewport.
